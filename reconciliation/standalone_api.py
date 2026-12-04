@@ -155,7 +155,10 @@ def enrich_entity(
     request: EnrichmentRequest,
     x_anthropic_key: Annotated[
         str | None,
-        Header(description="Your Anthropic key; used instead of the server's own"),
+        Header(
+            description="Your Anthropic key; used instead of the server's own. Ignored when "
+            "the server enriches through OpenAI"
+        ),
     ] = None,
 ) -> EnrichmentResult:
     try:

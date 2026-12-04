@@ -10,6 +10,12 @@ The history starts on 2026-12-03 with a fresh first commit (the workbench's DECI
 kept private as an archive. The hashes in the sections below the first commit are commits of
 that repository.
 
+## Branch `feat/openai-provider` (2026-12-04, through a pull request)
+
+| Commit | Date | Author | What it adds | Where |
+|---|---|---|---|---|
+| (this commit) | 2026-12-04 | Sunmar17 | **OpenAI as a second provider for `/enrich`** (`LLM_PROVIDER=openai`, `LLM_MODEL`, `LLM_OPENAI_API_KEY`): structured outputs through the Responses API, with the server's key only; a caller's `X-Anthropic-Key` is never passed to OpenAI, and llm_based's `OPENAI_*` settings do not apply | `reconciliation/enrichment/llm.py`, `reconciliation/standalone_api.py`, `README.md`, `.env.example`, `tests/` |
+
 ## Branch `docs/fresh-start` (2026-12-03, through a pull request)
 
 | Commit | Date | Author | What it adds | Where |

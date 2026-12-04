@@ -28,7 +28,7 @@ then uses the caller's account and quota with that service:
 | --- | --- | --- |
 | `X-Wikifier-Key` | `algorithm=wikifier` | Free, by registering at https://wikifier.org/register.html |
 | `X-Hitz-Key` | `algorithm=llm_based` | https://zerbitzuak.hitz.eus/tresnak: Profile, Generate new API Key |
-| `X-Anthropic-Key` | `/enrich` | https://console.anthropic.com |
+| `X-Anthropic-Key` | `/enrich`, when it uses Anthropic (the default) | https://console.anthropic.com |
 
 A key sent is used instead of the server's own from `.env`. A server without its own keys
 serves only callers who send theirs: leave `WIKIFIER_API_KEY`, `HITZ_API_KEY`, the `OPENAI_*`
@@ -240,8 +240,8 @@ docker run --env-file .env -p 5000:5000 echolot-wp4-api-service
 
 `POST /enrich` takes a Wikidata item and a Wikipedia article about the same subject. It reads the item's current statements and the properties Wikidata expects for its type (`instance of` → `properties for this type`), then asks an LLM to propose values found in the article. Nothing is written to Wikidata; the response is a list of suggestions for a person to review.
 
-Send your Anthropic key in the `X-Anthropic-Key` header, or set the server's in `.env` (only
-Anthropic is implemented so far):
+Two language model providers are supported, Anthropic (the default) and OpenAI. With
+Anthropic, send your key in the `X-Anthropic-Key` header, or set the server's in `.env`:
 
 ```
 ANTHROPIC_API_KEY=...
@@ -249,7 +249,18 @@ LLM_PROVIDER=anthropic      # optional, default
 LLM_MODEL=claude-opus-5     # optional, default
 ```
 
-Optional: `LLM_EFFORT` (`low`, `medium`, `high`, `xhigh` or `max`; default `high`), `LLM_REFUSAL_FALLBACK` (default on: a request the model declines on safety grounds is re-run server-side on Anthropic's recommended fallback model; set to `off` to get a plain `502` instead) and `WIKIMEDIA_USER_AGENT` (sent to the Wikimedia APIs; set it to something that identifies your deployment).
+OpenAI uses the server's key only (an `X-Anthropic-Key` sent along is ignored and never passed
+on); both the key and the model are required:
+
+```
+LLM_PROVIDER=openai
+LLM_OPENAI_API_KEY=...      # not OPENAI_API_KEY, which belongs to llm_based
+LLM_MODEL=<a model of yours that supports structured outputs>
+```
+
+Requests go to OpenAI's own API; `OPENAI_BASE_URL` does not apply to `/enrich`.
+
+Optional: `LLM_EFFORT` (`low`, `medium`, `high`, `xhigh` or `max`; default `high` with Anthropic; with OpenAI it is sent only when set, and only reasoning models accept it), `LLM_REFUSAL_FALLBACK` (Anthropic only, default on: a request the model declines on safety grounds is re-run server-side on Anthropic's recommended fallback model; set to `off` to get a plain `502` instead) and `WIKIMEDIA_USER_AGENT` (sent to the Wikimedia APIs; set it to something that identifies your deployment).
 
 ```bash
 curl --fail-with-body --silent --show-error \
